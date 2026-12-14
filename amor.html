@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Ángeles</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f1629 0%, #0d0b12 75%);
+      color: #ffffff;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .marco {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 540px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .mensaje {
+      text-align: center;
+      font-size: clamp(1.35rem, 5vw, 2rem);
+      font-weight: 700;
+      color: #ffd6e7;
+      text-shadow: 0 0 18px rgba(255, 130, 180, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      min-height: 2.6rem;
+    }
+    .mensaje.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="marco">
+    <canvas id="lirioCanvas" width="520" height="520"></canvas>
+    <div id="dedicatoria" class="mensaje">Te amo muchísimo Ángeles ❤️</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("lirioCanvas");
+    const ctx = canvas.getContext("2d");
+    const dedicatoria = document.getElementById("dedicatoria");
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Construimos los trazos en orden: tallo, hojas y pétalos del lirio
+    const trazos = [];
+
+    function agregarCurvaBezier(p0, p1, p2, p3, color, grosor, relleno = null, pasos = 32) {
+      const puntos = [];
+      for (let i = 0; i <= pasos; i++) {
+        const t = i / pasos;
+        const u = 1 - t;
+        const x =
+          u * u * u * p0.x +
+          3 * u * u * t * p1.x +
+          3 * u * t * t * p2.x +
+          t * t * t * p3.x;
+        const y =
+          u * u * u * p0.y +
+          3 * u * u * t * p1.y +
+          3 * u * t * t * p2.y +
+          t * t * t * p3.y;
+        puntos.push({ x, y });
+      }
+      trazos.push({ puntos, color, grosor, relleno });
+    }
+
+    // 1. Tallo
+    agregarCurvaBezier(
+      { x: 260, y: 485 },
+      { x: 254, y: 390 },
+      { x: 264, y: 315 },
+      { x: 260, y: 245 },
+      "#38b000",
+      7,
+      null,
+      28
+    );
+
+    // 2. Hoja izquierda
+    agregarCurvaBezier(
+      { x: 258, y: 385 },
+      { x: 195, y: 375 },
+      { x: 155, y: 335 },
+      { x: 135, y: 295 },
+      "#55a630",
+      3,
+      "rgba(85, 166, 48, 0.35)",
+      24
+    );
+
+    // 3. Hoja derecha
+    agregarCurvaBezier(
+      { x: 261, y: 365 },
+      { x: 325, y: 355 },
+      { x: 365, y: 315 },
+      { x: 388, y: 275 },
+      "#55a630",
+      3,
+      "rgba(85, 166, 48, 0.35)",
+      24
+    );
+
+    // 4. Pétalos exteriores del lirio (izquierdo y derecho)
+    agregarCurvaBezier(
+      { x: 260, y: 250 },
+      { x: 165, y: 255 },
+      { x: 115, y: 175 },
+      { x: 130, y: 105 },
+      "#ff85b3",
+      3,
+      "rgba(255, 158, 198, 0.78)",
+      32
+    );
+    agregarCurvaBezier(
+      { x: 130, y: 105 },
+      { x: 185, y: 120 },
+      { x: 235, y: 175 },
+      { x: 260, y: 250 },
+      "#ff85b3",
+      3,
+      "rgba(255, 158, 198, 0.78)",
+      28
+    );
+
+    agregarCurvaBezier(
+      { x: 260, y: 250 },
+      { x: 355, y: 255 },
+      { x: 405, y: 175 },
+      { x: 390, y: 105 },
+      "#ff85b3",
+      3,
+      "rgba(255, 158, 198, 0.78)",
+      32
+    );
+    agregarCurvaBezier(
+      { x: 390, y: 105 },
+      { x: 335, y: 120 },
+      { x: 285, y: 175 },
+      { x: 260, y: 250 },
+      "#ff85b3",
+      3,
+      "rgba(255, 158, 198, 0.78)",
+      28
+    );
+
+    // 5. Pétalos superiores y centrales del lirio
+    agregarCurvaBezier(
+      { x: 260, y: 250 },
+      { x: 205, y: 165 },
+      { x: 195, y: 95 },
+      { x: 260, y: 55 },
+      "#ffb3d1",
+      3,
+      "rgba(255, 204, 226, 0.88)",
+      32
+    );
+    agregarCurvaBezier(
+      { x: 260, y: 55 },
+      { x: 325, y: 95 },
+      { x: 315, y: 165 },
+      { x: 260, y: 250 },
+      "#ffb3d1",
+      3,
+      "rgba(255, 204, 226, 0.88)",
+      28
+    );
+
+    // 6. Pétalos inferiores abiertos
+    agregarCurvaBezier(
+      { x: 260, y: 250 },
+      { x: 190, y: 270 },
+      { x: 160, y: 225 },
+      { x: 175, y: 185 },
+      "#ff9ebb",
+      3,
+      "rgba(255, 179, 209, 0.82)",
+      24
+    );
+    agregarCurvaBezier(
+      { x: 260, y: 250 },
+      { x: 330, y: 270 },
+      { x: 360, y: 225 },
+      { x: 345, y: 185 },
+      "#ff9ebb",
+      3,
+      "rgba(255, 179, 209, 0.82)",
+      24
+    );
+
+    let indiceTrazo = 0;
+    let indicePunto = 1;
+
+    function dibujarEstambres() {
+      const angulos = [-0.65, -0.32, 0, 0.32, 0.65];
+      angulos.forEach((ang, idx) => {
+        const largo = idx === 2 ? 78 : 68;
+        const xFin = 260 + Math.sin(ang) * largo;
+        const yFin = 235 - Math.cos(ang) * largo;
+
+        ctx.beginPath();
+        ctx.moveTo(260, 238);
+        ctx.quadraticCurveTo(260 + Math.sin(ang) * 30, 210, xFin, yFin);
+        ctx.strokeStyle = "#f4e285";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Antera (polen dorado/anaranjado)
+        ctx.beginPath();
+        ctx.ellipse(xFin, yFin, 6, 3.5, ang, 0, Math.PI * 2);
+        ctx.fillStyle = "#e07a16";
+        ctx.fill();
+      });
+    }
+
+    function animar() {
+      if (indiceTrazo >= trazos.length) {
+        dibujarEstambres();
+        dedicatoria.classList.add("visible");
+        return;
+      }
+
+      const actual = trazos[indiceTrazo];
+      const pAnterior = actual.puntos[indicePunto - 1];
+      const pActual = actual.puntos[indicePunto];
+
+      ctx.beginPath();
+      ctx.moveTo(pAnterior.x, pAnterior.y);
+      ctx.lineTo(pActual.x, pActual.y);
+      ctx.strokeStyle = actual.color;
+      ctx.lineWidth = actual.grosor;
+      ctx.stroke();
+
+      indicePunto++;
+
+      if (indicePunto >= actual.puntos.length) {
+        if (actual.relleno) {
+          ctx.beginPath();
+          ctx.moveTo(actual.puntos[0].x, actual.puntos[0].y);
+          for (let i = 1; i < actual.puntos.length; i++) {
+            ctx.lineTo(actual.puntos[i].x, actual.puntos[i].y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = actual.relleno;
+          ctx.fill();
+        }
+        indiceTrazo++;
+        indicePunto = 1;
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    animar();
+  </script>
+</body>
+</html>
